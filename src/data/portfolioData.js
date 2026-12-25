@@ -6,7 +6,9 @@ export const personalInfo = {
   linkedin: "https://linkedin.com/in/khadija-ourahou",
   email: "khad.ourahou@gmail.com",
   location: "Marrakech, Morocco",
-  cv: "/cv-khadija-ourahou.pdf",
+  cv: "/cv_khadija_ourahou_en.pdf",
+  cvEn: "/cv_khadija_ourahou_en.pdf",
+  cvFr: "/cv_khadija_ourahou_fr.pdf",
   bio: "5th-year engineering student specialising in network security, infrastructure, and secure application development. I work across the full stack — from configuring routing protocols and hardening Linux systems to building web applications and automating deployments.",
   available: true,
 };

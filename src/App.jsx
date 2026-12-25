@@ -5,7 +5,7 @@ import {
   certifications, projects, blogPosts,
 } from './data/portfolioData';
 import { TypeAnimation } from 'react-type-animation';
-
+import { useLang } from './LanguageContext';
 import {
   FiGithub, FiMail, FiMapPin, FiLinkedin,
   FiExternalLink, FiMenu, FiX, FiArrowUpRight,
@@ -18,15 +18,21 @@ import { HiOutlineAcademicCap } from 'react-icons/hi';
 import { TbCertificate } from 'react-icons/tb';
 import { SiCisco, SiFortinet, SiSololearn } from 'react-icons/si';
 
+/* ─── helper: pick CV by language ─── */
+function useCv() {
+  const { lang } = useLang();
+  return lang === 'fr' ? personalInfo.cvFr : personalInfo.cvEn;
+}
+
 /* ─── skill icon map ─── */
 const SKILL_ICONS = {
-  'Languages':             <FiCode size={16} />,
-  'Frameworks & Libraries':<FiLayers size={16} />,
+  'Languages':              <FiCode size={16} />,
+  'Frameworks & Libraries': <FiLayers size={16} />,
   'Cybersecurity & Pentest':<FiShield size={16} />,
-  'Networking & Systems':  <FiWifi size={16} />,
-  'AI & Data Science':     <FiCpu size={16} />,
-  'DevOps & Tools':        <FiServer size={16} />,
-  'Databases':             <FiDatabase size={16} />,
+  'Networking & Systems':   <FiWifi size={16} />,
+  'AI & Data Science':      <FiCpu size={16} />,
+  'DevOps & Tools':         <FiServer size={16} />,
+  'Databases':              <FiDatabase size={16} />,
 };
 
 /* ─── project icon map ─── */
@@ -50,6 +56,8 @@ function CertIcon({ issuer }) {
    NAVBAR
 ══════════════════════════════════════ */
 function Navbar({ menuOpen, setMenuOpen }) {
+  const { t, lang, toggle } = useLang();
+  const cv = useCv();
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive]     = useState('home');
 
@@ -67,7 +75,15 @@ function Navbar({ menuOpen, setMenuOpen }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const links = ['Home','About','Skills','Projects','Certifications','Blog','Contact'];
+  const links = [
+    { key: 'home',             label: t.nav.home },
+    { key: 'about',            label: t.nav.about },
+    { key: 'skills',           label: t.nav.skills },
+    { key: 'projects',         label: t.nav.projects },
+    { key: 'certifications',   label: t.nav.certifications },
+    { key: 'blog',             label: t.nav.blog },
+    { key: 'contact',          label: t.nav.contact },
+  ];
 
   return (
     <>
@@ -76,20 +92,28 @@ function Navbar({ menuOpen, setMenuOpen }) {
 
         <ul className="nav-links">
           {links.map(l => (
-            <li key={l}>
+            <li key={l.key}>
               <a
-                href={`#${l.toLowerCase()}`}
-                className={active === l.toLowerCase() ? 'active' : ''}
+                href={`#${l.key}`}
+                className={active === l.key ? 'active' : ''}
               >
-                {l}
+                {l.label}
               </a>
             </li>
           ))}
         </ul>
 
         <div className="nav-right">
+          <button
+            className="lang-toggle"
+            onClick={toggle}
+            aria-label="Switch language"
+            title={lang === 'en' ? 'Passer en français' : 'Switch to English'}
+          >
+            {lang === 'en' ? '🇫🇷 FR' : '🇬🇧 EN'}
+          </button>
           <a
-            href={personalInfo.cv}
+            href={cv}
             download
             className="btn btn-cv"
             aria-label="Download CV"
@@ -120,18 +144,25 @@ function Navbar({ menuOpen, setMenuOpen }) {
           <FiX size={22} />
         </button>
         {links.map(l => (
-          <a key={l} href={`#${l.toLowerCase()}`} onClick={() => setMenuOpen(false)}>
-            {l}
+          <a key={l.key} href={`#${l.key}`} onClick={() => setMenuOpen(false)}>
+            {l.label}
           </a>
         ))}
+        <button
+          className="lang-toggle"
+          onClick={() => { toggle(); setMenuOpen(false); }}
+          style={{ marginTop: '0.5rem' }}
+        >
+          {lang === 'en' ? '🇫🇷 FR' : '🇬🇧 EN'}
+        </button>
         <a
-          href={personalInfo.cv}
+          href={cv}
           download
           className="btn btn-cv"
           onClick={() => setMenuOpen(false)}
           style={{ marginTop: '0.5rem' }}
         >
-          <FiDownload size={13} /> Download CV
+          <FiDownload size={13} /> {t.nav.downloadCv}
         </a>
       </div>
     </>
@@ -142,11 +173,14 @@ function Navbar({ menuOpen, setMenuOpen }) {
    HERO
 ══════════════════════════════════════ */
 function Hero() {
+  const { t } = useLang();
+  const cv = useCv();
+
   const stats = [
-    { icon: <FiWifi size={18} />,   value: '6+',  label: 'Network Projects'  },
-    { icon: <FiShield size={18} />, value: '4',   label: 'Security Certs'    },
-    { icon: <FiCode size={18} />,   value: '10+', label: 'Projects Built'    },
-    { icon: <FiLock size={18} />,   value: '2+',  label: 'Years of Practice' },
+    { icon: <FiWifi size={18} />,   value: '6+',  label: t.hero.stats.network  },
+    { icon: <FiShield size={18} />, value: '4',   label: t.hero.stats.certs    },
+    { icon: <FiCode size={18} />,   value: '10+', label: t.hero.stats.projects  },
+    { icon: <FiLock size={18} />,   value: '2+',  label: t.hero.stats.years    },
   ];
 
   return (
@@ -166,42 +200,28 @@ function Hero() {
       <div className="hero-content">
         <p className="hero-eyebrow">
           <span className="hero-dot" aria-hidden="true" />
-          Open to final-year internship opportunities
+          {t.hero.eyebrow}
         </p>
 
         <h1 className="hero-name">Khadija<br />Ourahou.</h1>
 
         <p className="hero-tagline">
           <TypeAnimation
-            sequence={[
-              'Network Security Engineer Student', 2400,
-              'Systems & Infrastructure Engineer', 2400,
-              'Cybersecurity Practitioner',        2400,
-              'Full-Stack Developer',              2400,
-            ]}
+            key={t.hero.tagline[0]}
+            sequence={t.hero.tagline}
             speed={52}
             repeat={Infinity}
           />
         </p>
 
-        <p className="hero-bio">
-          Engineering student in{' '}
-          <strong>Information Security &amp; Technology</strong> at FST Marrakech.
-          I work on network design, system administration, and secure application
-          development — from OSPF topologies and SOC labs to full-stack web apps
-          deployed with Docker.
-        </p>
+        <p className="hero-bio">{t.hero.bio}</p>
 
         <div className="hero-ctas">
           <a href="#projects" className="btn btn-primary">
-            View Projects <FiArrowUpRight size={14} />
+            {t.hero.viewProjects} <FiArrowUpRight size={14} />
           </a>
-          <a
-            href={personalInfo.cv}
-            download
-            className="btn btn-secondary"
-          >
-            <FiDownload size={13} /> Download CV
+          <a href={cv} download className="btn btn-secondary">
+            <FiDownload size={13} /> {t.hero.downloadCv}
           </a>
         </div>
       </div>
@@ -225,51 +245,27 @@ function Hero() {
    ABOUT
 ══════════════════════════════════════ */
 function About() {
-  const interests = [
-    { icon: <FiShield size={15} />, label: 'Blue Team & SOC' },
-    { icon: <FiLock size={15} />,   label: 'Offensive Security / Pentest' },
-    { icon: <FiWifi size={15} />,   label: 'Network Security' },
-    { icon: <FiServer size={15} />, label: 'System Administration' },
-  ];
+  const { t } = useLang();
+  const cv = useCv();
 
-  const courses = [
-    'Ethical Hacking', 'Network Security', 'System Administration',
-    'DevOps', 'Agile Methods', 'Software Development', 'Artificial Intelligence',
+  const interests = [
+    { icon: <FiShield size={15} />, label: t.about.interests.blueTeam  },
+    { icon: <FiLock size={15} />,   label: t.about.interests.offensive },
+    { icon: <FiWifi size={15} />,   label: t.about.interests.network   },
+    { icon: <FiServer size={15} />, label: t.about.interests.sysadmin  },
   ];
 
   return (
     <section id="about">
-      <p className="sec-label">About</p>
-      <h2 className="sec-title">Who I am</h2>
+      <p className="sec-label">{t.about.label}</p>
+      <h2 className="sec-title">{t.about.title}</h2>
 
       <div className="about-grid">
         <div className="about-text">
-          <p>
-            I'm Khadija, a 5th-year Information Security Engineering student at the
-            Faculty of Sciences and Techniques of Marrakech,{' '}
-            <strong>Cadi Ayyad University</strong>. My academic journey has provided
-            me with a solid foundation in cybersecurity, computer networks, system
-            administration, software development, and DevOps.
-          </p>
-          <p>
-            I am particularly interested in both <strong>defensive and offensive
-            cybersecurity</strong>. On the defensive side, I have worked with tools
-            such as Wazuh (EDR/SOC), pfSense, and Windows Server environments, while
-            learning about threat monitoring, incident detection, and security best
-            practices. On the offensive side, I have practised reconnaissance,
-            vulnerability assessment, and ethical hacking through hands-on labs and
-            platforms such as TryHackMe.
-          </p>
-          <p>
-            I am also passionate about <strong>computer networks</strong> and have
-            completed several projects involving routing protocols, VLAN
-            configuration, network simulation with GNS3 and Cisco Packet Tracer,
-            and infrastructure deployment. Currently, I am seeking a final-year
-            internship in cybersecurity, network
-            administration, SOC operations, or DevOps environments.
-          </p>
+          <p>{t.about.p1}</p>
+          <p>{t.about.p2}</p>
+          <p>{t.about.p3}</p>
 
-          {/* Interests */}
           <div className="interests-row">
             {interests.map(it => (
               <div key={it.label} className="interest-chip">
@@ -279,19 +275,18 @@ function About() {
             ))}
           </div>
 
-          {/* Courses */}
           <div className="courses-block">
-            <p className="courses-label">Relevant coursework</p>
+            <p className="courses-label">{t.about.coursework}</p>
             <div className="courses-list">
-              {courses.map(c => (
+              {t.about.courses.map(c => (
                 <span key={c} className="course-tag">{c}</span>
               ))}
             </div>
           </div>
 
           <div className="about-actions">
-            <a href={personalInfo.cv} download className="btn btn-primary">
-              <FiDownload size={13} /> Download CV
+            <a href={cv} download className="btn btn-primary">
+              <FiDownload size={13} /> {t.about.downloadCv}
             </a>
             <a href={personalInfo.linkedin} target="_blank" rel="noreferrer" className="btn btn-secondary">
               <FiLinkedin size={13} /> LinkedIn
@@ -302,7 +297,7 @@ function About() {
         <div className="about-right">
           <div className="icard">
             <div className="icard-header">
-              <HiOutlineAcademicCap size={14} /> Education
+              <HiOutlineAcademicCap size={14} /> {t.about.educationTitle}
             </div>
             {education.map((e, i) => (
               <div key={i} className="edu-item">
@@ -320,7 +315,7 @@ function About() {
 
           <div className="icard">
             <div className="icard-header">
-              <FiBookOpen size={13} /> Languages
+              <FiBookOpen size={13} /> {t.about.languagesTitle}
             </div>
             {languages.map((l, i) => (
               <div key={i} className="lang-item">
@@ -351,10 +346,11 @@ function About() {
    SKILLS
 ══════════════════════════════════════ */
 function Skills() {
+  const { t } = useLang();
   return (
     <section id="skills">
-      <p className="sec-label">Technical Skills</p>
-      <h2 className="sec-title">What I work with</h2>
+      <p className="sec-label">{t.skills.label}</p>
+      <h2 className="sec-title">{t.skills.title}</h2>
       <div className="skills-grid">
         {skills.map((cat, i) => (
           <div key={i} className="skill-card fade-up">
@@ -380,23 +376,31 @@ function Skills() {
    PROJECTS
 ══════════════════════════════════════ */
 function Projects() {
-  const cats = ['All', ...new Set(projects.map(p => p.category))];
-  const [active, setActive] = useState('All');
-  const filtered = active === 'All'
+  const { t } = useLang();
+  const cats = [...new Set(projects.map(p => p.category))];
+  const [activeCategory, setActiveCategory] = useState(null);
+
+  const filtered = activeCategory === null
     ? projects
-    : projects.filter(p => p.category === active);
+    : projects.filter(p => p.category === activeCategory);
 
   return (
     <section id="projects">
-      <p className="sec-label">Work</p>
-      <h2 className="sec-title">Selected projects</h2>
+      <p className="sec-label">{t.projects.label}</p>
+      <h2 className="sec-title">{t.projects.title}</h2>
 
       <div className="filter-row" role="group" aria-label="Filter by category">
+        <button
+          className={`fpill${activeCategory === null ? ' on' : ''}`}
+          onClick={() => setActiveCategory(null)}
+        >
+          {t.projects.all}
+        </button>
         {cats.map(c => (
           <button
             key={c}
-            className={`fpill${active === c ? ' on' : ''}`}
-            onClick={() => setActive(c)}
+            className={`fpill${activeCategory === c ? ' on' : ''}`}
+            onClick={() => setActiveCategory(c)}
           >
             {c}
           </button>
@@ -423,8 +427,8 @@ function Projects() {
             <h3 className="proj-title">{p.title}</h3>
             <p className="proj-desc">{p.description}</p>
             <div className="proj-tags">
-              {p.tags.map((t, j) => (
-                <span key={j} className="ptag">{t}</span>
+              {p.tags.map((tag, j) => (
+                <span key={j} className="ptag">{tag}</span>
               ))}
             </div>
           </article>
@@ -438,10 +442,11 @@ function Projects() {
    CERTIFICATIONS
 ══════════════════════════════════════ */
 function Certifications() {
+  const { t } = useLang();
   return (
     <section id="certifications">
-      <p className="sec-label">Credentials</p>
-      <h2 className="sec-title">Certifications</h2>
+      <p className="sec-label">{t.certifications.label}</p>
+      <h2 className="sec-title">{t.certifications.title}</h2>
       <div className="cert-grid">
         {certifications.map((c, i) => (
           <article key={i} className="cert-card fade-up">
@@ -459,7 +464,7 @@ function Certifications() {
                 className="cert-link"
                 aria-label={`View certificate — ${c.title}`}
               >
-                <FiExternalLink size={13} /> View credential
+                <FiExternalLink size={13} /> {t.certifications.view}
               </a>
             )}
           </article>
@@ -473,10 +478,11 @@ function Certifications() {
    BLOG
 ══════════════════════════════════════ */
 function Blog() {
+  const { t } = useLang();
   return (
     <section id="blog">
-      <p className="sec-label">Writing</p>
-      <h2 className="sec-title">Notes &amp; articles</h2>
+      <p className="sec-label">{t.blog.label}</p>
+      <h2 className="sec-title">{t.blog.title}</h2>
       <div className="blog-grid">
         {blogPosts.map(post => (
           <article key={post.id} className="blog-card fade-up">
@@ -484,8 +490,8 @@ function Blog() {
             <h3 className="blog-title">{post.title}</h3>
             <p className="blog-excerpt">{post.excerpt}</p>
             <div className="blog-tags">
-              {post.tags.map((t, i) => (
-                <span key={i} className="btag">{t}</span>
+              {post.tags.map((tag, i) => (
+                <span key={i} className="btag">{tag}</span>
               ))}
             </div>
             <footer className="blog-foot">
@@ -503,8 +509,10 @@ function Blog() {
    CONTACT
 ══════════════════════════════════════ */
 function Contact() {
+  const { t } = useLang();
+  const cv = useCv();
   const [form, setForm]     = useState({ name:'', email:'', subject:'', message:'' });
-  const [status, setStatus] = useState('idle'); // idle | sending | success | error
+  const [status, setStatus] = useState('idle');
 
   const set = e => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -514,16 +522,16 @@ function Contact() {
     try {
       // eslint-disable-next-line no-undef
       await emailjs.send(
-        'YOUR_SERVICE_ID',   // ← replace with your EmailJS service ID
-        'YOUR_TEMPLATE_ID',  // ← replace with your EmailJS template ID
+        'YOUR_SERVICE_ID',
+        'YOUR_TEMPLATE_ID',
         {
-          from_name:    form.name,
-          from_email:   form.email,
-          subject:      form.subject,
-          message:      form.message,
-          to_email:     personalInfo.email,
+          from_name:  form.name,
+          from_email: form.email,
+          subject:    form.subject,
+          message:    form.message,
+          to_email:   personalInfo.email,
         },
-        'YOUR_PUBLIC_KEY'    // ← replace with your EmailJS public key
+        'YOUR_PUBLIC_KEY'
       );
       setStatus('success');
       setForm({ name:'', email:'', subject:'', message:'' });
@@ -535,25 +543,20 @@ function Contact() {
   };
 
   const items = [
-    { icon: <FiMail size={17} />,   label: 'Email',    value: personalInfo.email,          href: `mailto:${personalInfo.email}` },
-    { icon: <FiGithub size={17} />, label: 'GitHub',   value: 'github.com/khadijaourahou', href: personalInfo.github, ext: true },
-    { icon: <FiMapPin size={17} />, label: 'Location', value: personalInfo.location },
+    { icon: <FiMail size={17} />,   label: t.contact.email,    value: personalInfo.email,          href: `mailto:${personalInfo.email}` },
+    { icon: <FiGithub size={17} />, label: 'GitHub',           value: 'github.com/khadijaourahou', href: personalInfo.github, ext: true },
+    { icon: <FiMapPin size={17} />, label: t.contact.location, value: personalInfo.location },
   ];
 
   return (
     <section id="contact">
-      <p className="sec-label">Contact</p>
-      <h2 className="sec-title">Get in touch</h2>
+      <p className="sec-label">{t.contact.label}</p>
+      <h2 className="sec-title">{t.contact.title}</h2>
 
       <div className="contact-grid">
         <div className="contact-lead">
-          <h3>Let's connect</h3>
-          <p>
-            I'm currently looking for a final-year internship
-            in network engineering, systems administration, or cybersecurity. If you
-            have a role, a project, or just want to talk about routing protocols —
-            feel free to reach out.
-          </p>
+          <h3>{t.contact.heading}</h3>
+          <p>{t.contact.body}</p>
 
           <div className="cinfo-list">
             {items.map(item => (
@@ -577,61 +580,57 @@ function Contact() {
             ))}
           </div>
 
-          <a href={personalInfo.cv} download className="btn btn-primary cv-download-btn">
-            <FiDownload size={14} /> Download CV
+          <a href={cv} download className="btn btn-primary cv-download-btn">
+            <FiDownload size={14} /> {t.contact.downloadCv}
           </a>
         </div>
 
         <form className="contact-form" onSubmit={submit} noValidate>
           <div className="frow">
             <div className="field">
-              <label htmlFor="c-name">Name</label>
+              <label htmlFor="c-name">{t.contact.nameLabel}</label>
               <input id="c-name" name="name" type="text" value={form.name}
-                onChange={set} placeholder="Your name" required autoComplete="name"
+                onChange={set} placeholder={t.contact.namePlaceholder} required autoComplete="name"
                 disabled={status === 'sending'} />
             </div>
             <div className="field">
-              <label htmlFor="c-email">Email</label>
+              <label htmlFor="c-email">{t.contact.emailLabel}</label>
               <input id="c-email" name="email" type="email" value={form.email}
-                onChange={set} placeholder="your@email.com" required autoComplete="email"
+                onChange={set} placeholder={t.contact.emailPlaceholder} required autoComplete="email"
                 disabled={status === 'sending'} />
             </div>
           </div>
           <div className="field">
-            <label htmlFor="c-subject">Subject</label>
+            <label htmlFor="c-subject">{t.contact.subjectLabel}</label>
             <input id="c-subject" name="subject" type="text" value={form.subject}
-              onChange={set} placeholder="Internship enquiry, collaboration…" required
+              onChange={set} placeholder={t.contact.subjectPlaceholder} required
               disabled={status === 'sending'} />
           </div>
           <div className="field">
-            <label htmlFor="c-msg">Message</label>
+            <label htmlFor="c-msg">{t.contact.messageLabel}</label>
             <textarea id="c-msg" name="message" value={form.message}
-              onChange={set} placeholder="Your message…" rows={6} required
+              onChange={set} placeholder={t.contact.messagePlaceholder} rows={6} required
               disabled={status === 'sending'} />
           </div>
 
-          <button
-            type="submit"
-            className="submit-btn"
-            disabled={status === 'sending'}
-          >
+          <button type="submit" className="submit-btn" disabled={status === 'sending'}>
             {status === 'sending' ? (
-              <>Sending… <span className="spin" aria-hidden="true" /></>
+              <>{t.contact.sending} <span className="spin" aria-hidden="true" /></>
             ) : (
-              <>Send message <FiArrowUpRight size={15} /></>
+              <>{t.contact.send} <FiArrowUpRight size={15} /></>
             )}
           </button>
 
           {status === 'success' && (
             <div className="form-ok" role="status">
               <FiCheckCircle size={16} />
-              Message sent — I'll get back to you shortly.
+              {t.contact.successMsg}
             </div>
           )}
           {status === 'error' && (
             <div className="form-err" role="alert">
               <FiX size={16} />
-              Something went wrong. Please email me directly at{' '}
+              {t.contact.errorMsg}
               <a href={`mailto:${personalInfo.email}`}>{personalInfo.email}</a>.
             </div>
           )}
@@ -645,10 +644,12 @@ function Contact() {
    FOOTER
 ══════════════════════════════════════ */
 function Footer() {
+  const { t } = useLang();
+  const cv = useCv();
   return (
     <footer className="site-footer">
       <p className="footer-copy">
-        Designed &amp; built by <span>Khadija Ourahou</span> — 2026
+        {t.footer.built} <span>Khadija Ourahou</span> — 2026
       </p>
       <div className="footer-links">
         <a href={personalInfo.github}   target="_blank" rel="noreferrer">
@@ -657,7 +658,7 @@ function Footer() {
         <a href={personalInfo.linkedin} target="_blank" rel="noreferrer">
           <FiLinkedin size={13} /> LinkedIn
         </a>
-        <a href={personalInfo.cv} download>
+        <a href={cv} download>
           <FiDownload size={13} /> CV
         </a>
         <a href="#home">
